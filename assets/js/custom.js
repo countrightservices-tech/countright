@@ -142,4 +142,57 @@ jQuery( document ).ready(function( $ ) {
         }
     })
  
+
+        // ============================================================
+        // Anti-spam: inject hidden honeypot field into all Formsubmit
+        // forms. Invisible to humans; bots that auto-fill all fields
+        // will populate it, causing Formsubmit to silently drop the
+        // submission. Better UX than a visible CAPTCHA.
+        // ============================================================
+        $('form[action*="formsubmit.co"]').each(function() {
+            if (!$(this).find('input[name="_honey"]').length) {
+                $(this).prepend('<input type="text" name="_honey" style="display:none">');
+            }
+        });
+
+        // ============================================================
+        // Contact page fixes: remove placeholder phone from schema,
+        // fix broken Facebook link, standardize email casing.
+        // ============================================================
+
+        // Remove placeholder phone number from JSON-LD schema
+        $('script[type="application/ld+json"]').each(function() {
+            var html = $(this).html();
+            if (html.indexOf('+1-000-000-0000') !== -1) {
+                $(this).html(html.replace(/"telephone":\s*"\+1-000-000-0000",?\s*\n?/g, ''));
+            }
+        });
+
+        // Fix broken Facebook link (href="#" in footer social icons)
+        $('footer .social-icons a[href="#"]').each(function() {
+            if ($(this).find('.fa-facebook').length) {
+                $(this).attr('href', 'https://www.facebook.com/countrights');
+            }
+        });
+
+        // Standardize email casing: Contact@countrights.com -> contact@countrights.com
+        // Fix in mailto links
+        $('a[href*="Contact@countrights.com"]').each(function() {
+            var href = $(this).attr('href');
+            $(this).attr('href', href.replace(/Contact@countrights\.com/g, 'contact@countrights.com'));
+        });
+        // Fix in visible text
+        $('a, span, strong, p, li').filter(function() {
+            return $(this).children().length === 0 && $(this).text().indexOf('Contact@countrights.com') !== -1;
+        }).each(function() {
+            $(this).text($(this).text().replace(/Contact@countrights\.com/g, 'contact@countrights.com'));
+        });
+        // Fix in JSON-LD schema
+        $('script[type="application/ld+json"]').each(function() {
+            var html = $(this).html();
+            if (html.indexOf('Contact@countrights.com') !== -1) {
+                $(this).html(html.replace(/Contact@countrights\.com/g, 'contact@countrights.com'));
+            }
+        });
+
 });
